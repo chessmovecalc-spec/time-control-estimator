@@ -2,6 +2,8 @@
 
 Static page for tournament organisers: enter base time and increment and get the Lichess category (base + 40 x increment), the FIDE category (base + 60 x increment), the longest possible game, and a round-by-round schedule.
 
+Live: https://time-control-estimator.onrender.com/
+
 ## Example output
 
 | Time control | Lichess | FIDE | Longest game (60 moves) |
