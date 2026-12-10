@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess time-control length estimator for organisers</title>
+<meta name="description" content="Enter base time and increment to get the Lichess and FIDE category, the longest possible game, and a round-by-round schedule for your chess tournament.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Time-control length estimator</h1>
+<p class="lede">For people who have to fit a chess tournament into a hall booking. Enter the base time and increment and get the category under Lichess and FIDE rules, the longest a game can last, and a start time for every round.</p>
+</header>
+
+<main>
+<section class="tool" aria-labelledby="tool-h">
+<h2 id="tool-h">Estimate and schedule</h2>
+<div class="grid">
+<div><label for="base">Base time (min)</label><input id="base" type="number" min="0" step="0.25" value="15"></div>
+<div><label for="inc">Increment (s/move)</label><input id="inc" type="number" min="0" step="1" value="10"></div>
+<div><label for="moves">Moves to plan for</label><input id="moves" type="number" min="1" step="1" value="60"></div>
+<div><label for="rounds">Rounds</label><input id="rounds" type="number" min="1" max="30" step="1" value="5"></div>
+<div><label for="gap">Break between rounds (min)</label><input id="gap" type="number" min="0" step="5" value="15"></div>
+<div><label for="start">First round starts</label><input id="start" type="time" value="10:00"></div>
+</div>
+<p class="presets">Presets:
+<button type="button" data-tc="1+0">1+0</button>
+<button type="button" data-tc="3+2">3+2</button>
+<button type="button" data-tc="5+3">5+3</button>
+<button type="button" data-tc="10+0">10+0</button>
+<button type="button" data-tc="10+5">10+5</button>
+<button type="button" data-tc="15+10">15+10</button>
+<button type="button" data-tc="25+10">25+10</button>
+<button type="button" data-tc="45+15">45+15</button>
+<button type="button" data-tc="90+30">90+30</button>
+</p>
+<div id="result" aria-live="polite"></div>
+</section>
+
+<article>
+<h2>How to use it</h2>
+<ol>
+<li><strong>Type the time control.</strong> Base time in minutes per player, increment in seconds added after each move. For a "G/25 + 10" event that is 25 and 10.</li>
+<li><strong>Choose how many moves to plan for.</strong> 60 is a safe default for scheduling, and it matches the number FIDE uses to classify games. Use 40 if you want a typical rather than a long game, or 80 for junior events where endgames drag on.</li>
+<li><strong>Enter rounds, the break you want between rounds and the start time.</strong> The table gives the start of every round and the latest moment it can end if every game in it uses all the time on both clocks.</li>
+</ol>
+<p>Everything updates as you type, and nothing leaves your browser: the page is one HTML file, a stylesheet and about a hundred lines of JavaScript.</p>
+
+<h2>Two different formulas, on purpose</h2>
+<p>Lichess and FIDE both turn an increment time control into a single number, but they assume a different game length.</p>
+<table>
+<thead><tr><th></th><th>Lichess</th><th>FIDE Laws of Chess</th></tr></thead>
+<tbody>
+<tr><td>Formula</td><td>base seconds + 40 &times; increment</td><td>base minutes + 60 &times; increment (per player)</td></tr>
+<tr><td>Categories</td><td>UltraBullet up to 29 s, Bullet up to 179 s, Blitz up to 479 s, Rapid up to 1499 s, Classical from 1500 s</td><td>Blitz 10 min or less, Rapid more than 10 and less than 60 min, Standard 60 min or more</td></tr>
+<tr><td>Bullet?</td><td>Yes</td><td>No separate category; very fast games are blitz</td></tr>
+</tbody>
+</table>
+<p>Because Lichess counts 40 moves and FIDE counts 60, the same clock setting can land in different categories. That matters when you advertise an event: players who know the Lichess label may expect a different kind of game than the FIDE label you will use for rating.</p>
+
+<h2>Worked examples</h2>
+<table>
+<thead><tr><th>Time control</th><th>Lichess estimate</th><th>FIDE total</th><th>Longest game at 60 moves</th></tr></thead>
+<tbody>
+<tr><td>2+1</td><td>160 s: Bullet</td><td>3 min: Blitz</td><td>6 min</td></tr>
+<tr><td>3+2</td><td>260 s: Blitz</td><td>5 min: Blitz</td><td>10 min</td></tr>
+<tr><td>10+0</td><td>600 s: Rapid</td><td>10 min: Blitz</td><td>20 min</td></tr>
+<tr><td>10+5</td><td>800 s: Rapid</td><td>15 min: Rapid</td><td>30 min</td></tr>
+<tr><td>15+10</td><td>1300 s: Rapid</td><td>25 min: Rapid</td><td>50 min</td></tr>
+<tr><td>25+10</td><td>1900 s: Classical</td><td>35 min: Rapid</td><td>1 h 10 min</td></tr>
+<tr><td>45+15</td><td>3300 s: Classical</td><td>60 min: Standard</td><td>2 h</td></tr>
+<tr><td>90+30</td><td>6600 s: Classical</td><td>120 min: Standard</td><td>4 h</td></tr>
+</tbody>
+</table>
+<p>Two rows deserve a second look. 10+0 is Rapid on Lichess but Blitz under FIDE, because FIDE's blitz limit is "10 minutes or less". And 45+15 sits exactly on FIDE's 60-minute line: rapid has to be <em>less</em> than 60 minutes, so 45+15 counts as a standard time control. Check the current FIDE rating regulations before you register such an event, because rating rules can add their own conditions on top of the Laws.</p>
+
+<h2>A schedule worked through</h2>
+<p>Say you run a five-round rapid at 15+10 in a hall you have from 10:00. Planning for 60 moves, the longest game is 2 &times; (15 + 60 &times; 10 s) = 2 &times; 25 = 50 minutes. Add a 15-minute break for results, pairings and a coffee and each round needs a 65-minute slot. Rounds start at 10:00, 11:05, 12:10, 13:15 and 14:20, and the last round can run until 15:10. If the hall closes at 15:00, you know before the day that you need a shorter break, a faster time control or one round fewer.</p>
+<p>The estimate is deliberately pessimistic. Most rapid games finish well inside the limit, so in practice rounds start early. But the round can only start when the last game of the previous round ends, and that last game is usually a long endgame on board one, so plan for the worst case and enjoy the slack.</p>
+
+<h2>Mistakes organisers make</h2>
+<ul>
+<li><strong>Forgetting that both clocks run.</strong> A 25-minute base is 50 minutes of total game time before any increment.</li>
+<li><strong>Ignoring the increment.</strong> At 60 moves, 10 seconds per move adds 10 minutes per player, 20 minutes per game. On a 90+30 event the increment alone adds an hour to each player's clock.</li>
+<li><strong>Using the Lichess label for a FIDE-rated event.</strong> Advertise the category that applies to the rating you submit.</li>
+<li><strong>No buffer for pairings.</strong> Even with pairing software, publishing a round and getting everyone seated takes 5 to 10 minutes.</li>
+</ul>
+
+<h2>FAQ</h2>
+<h3>Does the estimator handle delay (Bronstein or simple delay)?</h3>
+<p>Not as a separate setting. With a delay the clock does not start for the first few seconds of each move, so a player can spend up to base + moves &times; delay in total, the same upper bound as an increment of that size. Enter the delay in seconds as the increment and the schedule stays safe.</p>
+<h3>What about multi-period controls like 90 min for 40 moves plus 30 min?</h3>
+<p>Add the periods into one base figure (120 in that example) and keep the increment. The schedule will be correct; the category will be Standard either way.</p>
+<h3>Why plan for 60 moves when most games are shorter?</h3>
+<p>Because schedules break on the long games, not the average ones. Use 40 if your event has generous breaks.</p>
+
+<h2>Takeaway</h2>
+<p>A time control is two numbers, but the hall booking depends on a third: how long the slowest game in each round can last. Work out 2 &times; (base + moves &times; increment), add a break, and multiply by the number of rounds before you print the flyer. I built ChessMoveCalc, a set of <a href="https://chessmovecalc.com/chess-tools/">free chess tools</a> that includes an Elo calculator you can use after the event to show players how many points they gained.</p>
+</article>
+</main>
+
+<footer>
+<p>Source: <a href="https://github.com/chessmovecalc-spec/time-control-estimator">github.com/chessmovecalc-spec/time-control-estimator</a> (MIT). No cookies, no tracking.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
